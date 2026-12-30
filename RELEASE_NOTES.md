@@ -1,3 +1,10 @@
+## HiDOG Skill 1.3.0 · Apple Silicon 与跨平台分析计划
+
+- 已配置的 Apple Silicon Mac 可直接调用本机 rc.5 mac2，离线检查、预检、准备方案、运行并核验交付。公开分发不含 Mac 核心或实验数据。
+- Linux / WSL x86_64 保持 rc.4 默认安装。新增统一的版本、准备计划和 FASTA 规范化入口。通过 Skill 执行的计划必须匹配活动启动器。
+- Bash 注册前先自测，旧 Skill 备份移至扫描目录外。按输入检查、复跑、差异核对和补报告选择工作流程。
+- 沿用 1.2.8 报告口径。分析引擎、编辑频率、基因型阈值与正式表结构保持不变。
+
 ## HiDOG Skill 1.2.8 · Windows 后台运行 WSL 分析
 
 Windows Agent 可以用 `scripts/start-wsl-plan.ps1` 启动已经确认的分析计划。独立工作进程持续等待 WSL 命令结束，调用端可以先返回。启动回执包含 PID 和任务日志目录，任务结束后可读取退出码。

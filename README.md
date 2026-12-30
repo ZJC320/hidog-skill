@@ -1,37 +1,47 @@
-# HiDOG 通用 Agent Skill
+![HiDOG Skill · Local workflows for Codex and Claude Code](assets/hidog-skill.svg)
 
-用于在自己的 Linux 或 Windows WSL 中安装并调用 HiDOG V11.2 编译版。需要 x86_64、glibc >= 2.31、可用 Bash/curl/tar，以及首次安装时的网络连接。安装不需要 sudo；数据在本地分析。
+# HiDOG Skill
 
-## 给 agent 使用
+**把 HiDOG 分析带到你的本地终端。** 在 Codex 或 Claude Code 中说明要做的实验，Skill 会核对双端 FASTQ、条码和参考文件，整理可审阅的运行方案，再调用本机 HiDOG。结果可以追溯到每个样品、每条参考的归属数与编辑数。
 
-把下面一句话发给 Codex 或 Claude Code 即可，由 Agent 完成下载、安装 Skill、安装程序和自测：
+[安装与自测](INSTALL.md) · [输入规范](hidog/references/input-format.md) · [合成示例](hidog/examples/README.md) · [客户端支持](CLIENTS.md) · [更新记录](RELEASE_NOTES.md)
 
-> 请按照 https://github.com/ZJC320/hidog-skill/blob/main/INSTALL.md 安装 HiDOG，并完成自测。
+## 第一次使用
 
-**Codex 和 Claude Code 使用同一套 Skill、同一个安装包。** Agent 自行选择安装目录，用户不用选客户端版本。首次安装需要联网；Windows 尚未安装 WSL 时，Agent 会提示需要完成的系统步骤。
+把下面这句话发给有本地文件和终端权限的助手。
 
-Agent 请读取 [统一自动安装入口](INSTALL.md)。其他客户端必须具备 Skill 加载和本地命令执行能力；原有 [客户端专用包](CLIENTS.md) 保留供兼容使用，豆包工作包仍为预览。
+> 请按 https://github.com/ZJC320/hidog-skill/blob/main/INSTALL.md 检查我的运行环境，配置 HiDOG Skill 并完成合成自测。需要安装新软件时先问我。
 
-## 下载与安装
+验收时核对两份 Stats 中的 **40 对归属、20 对编辑、50% 编辑率**，并确认 Excel 和 HTML 报告可读。示例只使用合成数据。
 
-- [直接下载 HiDOG Skill 1.2.8 ZIP](https://github.com/ZJC320/hidog-skill/releases/download/skill-v1.2.8/hidog-skill-1.2.8.zip)
-- [SHA256 校验文件](https://github.com/ZJC320/hidog-skill/releases/download/skill-v1.2.8/hidog-skill-1.2.8.zip.sha256)
-- [编译 CLI v11.2.0-rc.4](https://github.com/ZJC320/hidog-skill/releases/download/v11.2.0-rc.4/hidog-v11.2.0-rc.4-linux-x86_64.tar.gz) · [CLI SHA256](https://github.com/ZJC320/hidog-skill/releases/download/v11.2.0-rc.4/hidog-v11.2.0-rc.4-linux-x86_64.tar.gz.sha256)
+## 你可以这样提问
 
-解压后使用统一安装器，同时安装 Skill、HiDOG 程序和报告依赖，并执行自测。
+| 目标 | 发给助手的请求 |
+| --- | --- |
+| 检查输入 | “检查这个文库的 R1、R2、条码和参考文件。按清单核对，先告诉我还缺什么。” |
+| 准备分析 | “从实验记录提取建库布局和编辑模式，列出使用的默认值，给我看分析计划。” |
+| 复核结果 | “按样品和参考比较两次 Stats。先看 A/B/D 归属与分母，再解释编辑率差异。” |
+| 补交报告 | “从已完成的结果生成一份新报告，检查链接、表格和低深度警告，保留原目录。” |
 
-Linux/WSL：`bash install-skill.sh --client codex`；Claude Code 将 codex 换为 claude。
+## 支持的环境
 
-Windows：`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install-skill.ps1 -Client codex`。多 WSL 发行版使用已确认的 `-Distro`。详细要求见 [INSTALL.md](INSTALL.md)。
+| 平台 | Skill 1.3.0 如何运行 | 参考 |
+| --- | --- | --- |
+| Apple Silicon Mac | 连接已配置的 HiDOG rc.5 mac2，本地检查和自测。公开包不含 Mac 核心。 | [准备计划](hidog/references/plan.md) · [结果核验](hidog/references/results.md) |
+| Linux x86_64 | 在 glibc 2.31 及以上环境中安装或复用 rc.4 编译版和报告环境。 | [分析流程](hidog/references/prepare-confirm.md) · [报告说明](hidog/references/reporting.md) |
+| Windows + WSL | PowerShell 传递参数与路径，在选定的 x86_64 Linux 发行版内执行。 | [Windows 长任务](hidog/references/prepare-confirm.md#Windows-长任务) |
 
-统一安装器会备份已有不同版本 Skill，随后安装新 Skill 并执行 setup。核心按固定版本核验、升级，旧核心和旧结果保留。
+已在本机配置 HiDOG 时，可从本仓库根目录检查入口。Windows 原生终端请用 [PowerShell 入口](INSTALL.md)。
 
-## 用户提供什么、得到什么
+```bash
+bash hidog/scripts/agent.sh version
+bash hidog/scripts/agent.sh check
+```
 
-按 [输入规范](hidog/references/input-format.md) 提供 paired FASTQ、未编辑参考、barcode、实验布局及模式设计；按孔报告另附样品—板—孔对应表。标准 Hi-TOM 自动加载内置 96 孔 barcode 与结构，并抽样核验 reads；整理参考序列后展示计划，用户确认再分析。跨文库的判断规则（构成验证、参考 QC、模式选择、深度/EF 解读、异常决策）见 [跨文库分析经验](hidog/references/analysis-experience.md)。
+## 从哪里开始读报告
 
-分析完成生成 HTML 报告、TSV 数值和 PNG/SVG 编辑频率图，包括建库/测序诊断、每孔 reads 分配、少于 1000 read pairs 提醒、每目标有效分析量、A/B/D 比例和偏倚提示。A/B/D 预期必须依据实验确认。UMI family 结果独立呈现，统计口径见 [报告说明](hidog/references/reporting.md)。
+先看样品的拆样量，再看目标组内的 A/B/D 分配。正式编辑频率以同一范围内的 Stats 为准，按 Modified / Assigned 核对。双 UMI 分析单独报告家族层面的结果。单 PE 和 dualPE 的精准产物需要另查专项证据。
 
-核心固定 v11.2.0-rc.4，增强报告不修改算法或原生输出。第一次安装须访问 GitHub、conda-forge、bioconda、PyPI；核心源码不随包提供，公开 Python 脚本仅做输入校验和结果汇总。
+[模式与统计口径](hidog/references/usage.md) · [异常排查](hidog/references/analysis-experience.md) · [Skill 工作说明](hidog/SKILL.md)
 
-成功分析后，Skill 要求 Agent 仅交付 `clean-result/` 内的 `*_summary_by_reference/`、`html_reports/`、`plots/`、`qc_reports/`；验证报告完整后删除本次其余中间产物。原始输入、历史结果和失败任务排错文件保留。清理是 Agent 的收尾步骤，直接调用底层 CLI 不会自动执行。
+**数据边界**　HiDOG 在本机处理测序文件。安装可能需要联网。向助手提供文件前，请核实客户端的访问权限和隐私设置。报告可能包含样品名、序列和本机路径，分享前请复核。

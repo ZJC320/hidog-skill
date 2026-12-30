@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320"
+     role="img" aria-labelledby="title description">
+  <title id="title">HiDOG Skill</title>
+  <desc id="description">Local workflows for Codex and Claude Code. Three schematic sequence tracks flank a terminal prompt.</desc>
+  <defs>
+    <radialGradient id="ink" cx="79%" cy="48%" r="74%">
+      <stop stop-color="#103c4d"/>
+      <stop offset=".46" stop-color="#0a2034"/>
+      <stop offset="1" stop-color="#081324"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="320" rx="20" fill="url(#ink)"/>
+
+  <!-- HiDOG wordmark -->
+  <g transform="translate(72 92) scale(.91)" fill="#f4f9ff" fill-rule="evenodd">
+    <path d="M0 0h18v37h38V0h18v92H56V54H18v38H0Z"/>
+    <path d="M91 25h17v67H91Z"/>
+    <circle cx="99.5" cy="5" r="10" fill="#63e6d5"/>
+    <path d="M126 0h33c30 0 48 18 48 46s-18 46-48 46h-33Zm18 16v60h15c19 0 30-11 30-30s-11-30-30-30Z"/>
+    <path d="M264-2c27 0 47 20 47 48s-20 48-47 48-47-20-47-48 20-48 47-48Zm0 17c-17 0-29 13-29 31s12 31 29 31 29-13 29-31-12-31-29-31Z"/>
+    <path d="M409 22l-16 8c-5-10-13-15-25-15-17 0-29 13-29 31s12 31 30 31c14 0 24-7 26-19h-29V42h48v6c0 28-18 46-46 46-27 0-47-20-47-48s20-48 47-48c19 0 33 9 41 24Z"/>
+    <g transform="translate(445)" fill="#67e6d6">
+      <path d="M66 16l-9 5C53 12 45 7 34 7 21 7 13 13 13 23s8 13 25 18c21 5 30 11 30 26 0 16-13 27-34 27-17 0-29-8-35-22l9-5c5 12 14 18 27 18 14 0 23-7 23-17 0-11-8-14-25-19C12 44 3 38 3 24 3 9 16-2 34-2c15 0 26 7 32 18Z"/>
+      <path d="M82 0h10v59l32-33h13l-27 27 29 39h-12l-24-32-11 11v21H82Z"/>
+      <path d="M150 26h10v66h-10ZM179 0h10v92h-10ZM208 0h10v92h-10Z"/>
+      <circle cx="155" cy="6" r="6.5"/>
+    </g>
+  </g>
+  <text x="72" y="235" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" fill="#c2d6e8">Local workflows for Codex and Claude Code</text>
+
+  <!-- Sequence tracks and the terminal prompt -->
+  <g transform="translate(958 160)" fill="none">
+    <rect x="-107" y="-107" width="214" height="214" rx="48" stroke="#83d9f5" stroke-opacity=".23" stroke-dasharray="2 9" stroke-width="5"/>
+    <rect x="-88" y="-88" width="176" height="176" rx="32" fill="#0a1b2e" fill-opacity=".63" stroke="#80dfe8" stroke-opacity=".54" stroke-width="2"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-43-32l34 32-34 32" stroke="#f4f9ff" stroke-width="14"/>
+      <path d="M12 32h34" stroke="#63e6d5" stroke-width="14"/>
+      <g stroke-width="9">
+        <path d="M-183-51v14m19-14v14m19-14v14m19-14v14" stroke="#63e6d5"/>
+        <path d="M-183-7V7m19-14V7m19-14V7m19-14V7" stroke="#82b9ff"/>
+        <path d="M-183 37v14m19-14v14m19-14v14m19-14v14" stroke="#ffce83"/>
+        <path d="M126-44h31m19 0h7" stroke="#63e6d5"/>
+        <path d="M126 0h57" stroke="#82b9ff"/>
+        <path d="M126 44h11m19 0h27" stroke="#ffce83"/>
+      </g>
+    </g>
+  </g>
+</svg>

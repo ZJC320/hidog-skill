@@ -1,19 +1,21 @@
-# 合成安装自测
+# 用合成数据检查本地运行环境
 
-这些文件完全由测试生成，不含真实样品。40 对 reads：20 对 WT、20 对预期 replacement。barcode 直接位于每端 read 起始处，无 spacer/bridge。这不是一般实验的推荐布局或分析阈值。
+这里的 40 对 reads 由测试生成，含 20 对 WT 和 20 对预期 replacement。barcode 位于两端 read 的起始处，无 spacer 或 bridge。示例布局、低深度阈值和表格仅供自测，真实文库请核对[输入规范](../references/input-format.md)。
 
-安装后，在此目录运行下面的 Linux/WSL 命令。输出目录必须尚不存在；重复自测时选择新目录。
+从包含 `SKILL.md` 的目录执行。以下命令使用已有环境。
+
+**Linux / WSL x86_64** 使用随包的 dualPE 示例，输出到用户目录下新的 `hidog-results/example-*`。也可以向 `example` 传入一个尚不存在的绝对输出路径。
 
 ```bash
-"$HOME/.local/share/hidog/bin/hidog" \
-  -t disjoint --editing-tool dualPE \
-  -r reference.fa -i replacement_R1.fq.gz -I replacement_R2.fq.gz \
-  -b barcodes.tsv -o ./hidog-example-results -T 1 \
-  --spacer-length 0 --barcode-length 4 --bridge-length 0 \
-  --prime_editing_pegRNA_spacer_seq spacers.fa \
-  --prime_editing_pegRNA_extension_seq extensions.fa \
-  --prime_editing_override_prime_edited_ref_seq expected.fa \
-  --min-genotype-depth 1 --min-ratio 0
+bash scripts/agent.sh example
 ```
 
-预期 Stats：Assigned reads=40，Modified reads=20，Editing frequency=50%。应同时生成 Excel、HTML 和 dualPE 审计文件。仅表示安装与合成流程正常，不能作为真实数据准确性证明。
+检查两个 Stats 文件的 `Assigned reads = 40`、`Modified reads = 20`、`Editing frequency = 50%`，并核对 Excel、HTML 和 dualPE 审计文件。此入口直接运行核心示例。增强报告需单独核对。
+
+**已配置的 Apple Silicon Mac** 使用现有 CLI 的环境检查与自测，无需下载。
+
+```bash
+bash scripts/agent.sh setup
+```
+
+记录实际退出码、日志和输出位置。合成自测仅验证对应运行路径，真实文库的准确性和耗时需另行实测。

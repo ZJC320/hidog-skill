@@ -6,6 +6,7 @@ optional output, input_files, sample_sheet, abd_design. All paths are absolute.
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -103,6 +104,13 @@ def motif_evidence(r1, r2, profile):
     return result
 
 
+def check_agent_launcher(path):
+    """A data manifest cannot select an executable when invoked via the Skill."""
+    installed = os.environ.get('HIDOG_AGENT_LAUNCHER')
+    if installed and Path(path).resolve() != Path(installed).resolve():
+        raise ValueError('Launcher does not match the active HiDOG installation')
+
+
 def prepare(manifest, directory):
     from analyze import check_full_options, preflight
     manifest = dict(manifest)
@@ -118,17 +126,21 @@ def prepare(manifest, directory):
         raise ValueError('Use a safe library ID')
     output = Path(manifest.get('output') or project / 'hidog-results' /
                   (library + '-' + datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')))
-    arguments = list(manifest['arguments'])
+    arguments = manifest['arguments']
+    if not isinstance(arguments, list) or not all(isinstance(x, str) for x in arguments):
+        raise ValueError('Expected an array of CLI arguments')
+    arguments = list(arguments)
     if manifest.get('profile'):
         reserved = {'-b', '--barcode', '--spacer-length', '--barcode-length', '--bridge-length',
                     '--post-barcode-spacer-length', '--umi-mode'}
-        if any(x.split('=', 1)[0] in reserved for x in arguments):
+        if any(x.split('=', 1)[0] in reserved or x.startswith('-b') for x in arguments):
             raise ValueError('Do not override profile barcode/layout; select the correct profile')
         arguments += load_profile(manifest['profile'])
-    if any(x in ('-o', '--outdir') or x.startswith('--outdir=') for x in arguments):
+    if any(x == '--outdir' or x.startswith(('-o', '--outdir=')) for x in arguments):
         raise ValueError('Specify output only in manifest.output')
     arguments += ['-o', str(output)]
-    launcher = Path(manifest['launcher'])
+    launcher = Path(manifest.get('launcher') or os.environ.get('HIDOG_AGENT_LAUNCHER', ''))
+    check_agent_launcher(launcher)
     if not launcher.is_absolute() or not launcher.is_file():
         raise ValueError('Launcher must be an existing absolute file')
     help_text = subprocess.check_output([str(launcher), '--help'], text=True)
@@ -189,6 +201,7 @@ def run(plan_path, confirmed_digest):
     plan = json.loads(Path(plan_path).read_text(encoding='utf-8'))
     if not confirmed_digest or confirmed_digest != fingerprint(plan):
         raise ValueError('Explicit user confirmation of this exact prepared plan is required')
+    check_agent_launcher(plan['launcher'])
     for path, expected in plan['files'].items():
         if digest(path) != expected:
             raise ValueError(f'Input changed; prepare and confirm again: {path}')

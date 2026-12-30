@@ -1,0 +1,4 @@
+interface:
+  display_name: "HiDOG"
+  short_description: "核查 HiDOG 测序输入，在本机复跑分析并对照历史报告"
+  default_prompt: "请用 $hidog 检查本机环境与文库输入，核对历史参数，列出缺项并准备可复核的分析计划。"

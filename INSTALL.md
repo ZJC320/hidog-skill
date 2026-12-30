@@ -1,62 +1,62 @@
-# 给 Agent 的 HiDOG 自动安装入口
+# 安装和验证 HiDOG Skill
 
-用户只需发来这个页面并说“安装 HiDOG”。以下步骤由接到请求的 Agent 完成，不要求用户自行选包、解压、复制目录或输入终端命令。遵守宿主已有的权限要求。
+此页适用于 Skill 1.3.0。让有权使用本机终端的助手完成下面的操作。先识别实际客户端、终端和 CPU 架构，确认是否已安装 HiDOG。只做环境检查时，运行 `version` 和 `check` 即可。
 
-## 1. 判断当前会话
+## 1. 选择运行环境
 
-- 确认你是 Codex、Claude Code 还是其他客户端，以及当前工具实际运行在 Windows、WSL 或 Linux。不能根据电脑里装了哪些软件猜测当前 Agent 身份。
-- 确认有下载、文件操作和本地命令执行能力。普通聊天/手机会话没有这些工具时，说明无法在该会话完成安装；不要声称已安装。
-- HiDOG 需要 Linux/WSL x86_64、glibc >= 2.31。macOS/ARM 暂不支持。Windows 先检查可用 WSL Ubuntu；未启用 WSL或需要管理员权限/重启时，明确告知具体阻塞，不能把剩余安装步骤说成完成。不要自行重启电脑。
+| 环境 | 开始前必须具备 | 安装器会做什么 |
+| --- | --- | --- |
+| Apple Silicon Mac | 原生 arm64 终端、已配置并激活的 HiDOG rc.5 mac2 | 离线运行 `doctor` 和 `selftest`，通过后注册 Skill |
+| Linux / WSL | x86_64、glibc ≥ 2.31、Bash、curl、tar、GNU coreutils、flock | 从 GitHub 获取并检查 rc.4 编译包，建立或复用工具与报告环境，完成自测 |
+| Windows PowerShell | 已初始化、可访问项目文件的兼容 WSL 发行版 | 在 Windows 注册 Skill，通过 WSL 调用 Linux 流程 |
 
-## 2. 下载同一个固定安装包
+Mac 上先运行 `"$HOME/.local/bin/hidog" version`。公开包不含 Mac 引擎。若没有 rc.5 mac2，先向部署维护者取得匹配的运行环境，不能改装 Linux 包。Intel Mac、Linux arm64 和无 WSL 的原生 Windows 不在支持范围内。
 
-- [HiDOG Skill 1.2.8 ZIP](https://github.com/ZJC320/hidog-skill/releases/download/skill-v1.2.8/hidog-skill-1.2.8.zip)
-- [SHA256](https://github.com/ZJC320/hidog-skill/releases/download/skill-v1.2.8/hidog-skill-1.2.8.zip.sha256)
+Linux 和 WSL 首次安装会访问 GitHub、conda-forge、bioconda 和 PyPI。先取得安装许可，版本切换前核对当前版本和运行中任务。保留旧目录，不需要 sudo，不改系统 Python。遇到下载、证书、哈希或权限错误时保留日志并报告具体原因。
 
-用客户端现有下载工具保存两个文件到新的临时目录。计算 ZIP 的 SHA256，并与摘要文件第一列的64位十六进制值比较；不一致立即停止，不绕过验证。校验后解压完整内容，阅读其中 `hidog/SKILL.md` 和将要运行的安装脚本。
+## 2. 取得并检查 Skill
 
-这个包对 Codex 和 Claude Code 完全相同。Skill 版本为1.2.8，分析核心固定为v11.2.0-rc.4，核心下载仍由已有安装器完成。安装器访问 GitHub、conda-forge、bioconda、PyPI，不从核心源码安装，不要求用户提供API密钥。
-
-## 3. 注册 Skill 并安装、自测
-
-下面的命令由 Agent 运行；占位目录替换为实际解压路径。根据自己的身份选择 `codex` 或 `claude`，无需询问用户选择客户端包。
-
-Linux / WSL 中的 Codex：
+以下命令在新的工作目录中使用。记录完整提交号，复现时使用相同提交。已有仓库先核对远程地址与工作区改动，不覆盖本地修改。
 
 ```bash
-bash '/实际解压目录/install-skill.sh' --client codex
+git clone --branch main --single-branch https://github.com/ZJC320/hidog-skill.git
+cd hidog-skill
+git rev-parse HEAD
 ```
 
-Linux / WSL 中的 Claude Code：
+核对 [Skill 说明](hidog/SKILL.md)、[安装器](install-skill.sh) 和 [运行入口](hidog/scripts/agent.sh)。从 [Releases](https://github.com/ZJC320/hidog-skill/releases) 使用历史 ZIP 时，选择同一版本的 ZIP 和 `.sha256`，计算并比对 SHA-256 后解压完整目录，遵循该版本说明。
+
+## 3. 在客户端注册
+
+**Mac、Linux 或 WSL 内运行的客户端**从仓库根目录按实际客户端任选一条。
 
 ```bash
-bash '/实际解压目录/install-skill.sh' --client claude
+bash install-skill.sh --client codex
+# 或
+bash install-skill.sh --client claude
 ```
 
-Windows 本地运行的 Codex 或 Claude Code（将 `codex` 替换为当前身份）：
+Codex 优先复用已经存在的 Skill 位置。首次安装时，Mac 使用 `${CODEX_HOME:-$HOME/.codex}/skills`，Linux / WSL 使用 `~/.agents/skills`。Claude Code 使用 `~/.claude/skills`。存在两个不同的 Codex 副本时，用 `--skills-dir` 明确选择父目录。Bash 安装器先自测再替换，保留已修改的旧 Skill，并打印备份位置。Mac 仅支持默认运行时目录。
+
+**Windows 原生客户端**用 PowerShell 查询可用发行版，选择正确的客户端和发行版。只在 Windows 侧注册一次。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\实际解压目录\install-skill.ps1' -Client codex
+wsl.exe --list --quiet
+.\install-skill.ps1 -Client codex -Distro 'Ubuntu'
+if ($LASTEXITCODE -ne 0) { throw 'HiDOG setup failed' }
 ```
 
-Windows 入口只在当前进程允许运行随包脚本，不修改全局执行策略；如组织策略仍禁止执行，报告阻塞。多个 WSL 发行版时用 `wsl --list --quiet` 确认兼容发行版，传 `-Distro '已确认的名称'`，后续调用保持相同选择。
+将 `Ubuntu` 换成实际名称。Claude Code 选 `-Client claude`。如果组织策略阻止执行，说明阻塞并保留现有策略。不要自行启用 WSL 或重启设备。
 
-- 默认 Codex 用户目录为 `~/.agents/skills/hidog`，Claude Code 为 `~/.claude/skills/hidog`。在 Windows 运行客户端就注册到 Windows 用户目录，在 WSL 运行客户端就注册到 WSL 用户目录，二者不可混淆。
-- 如果宿主自带 Skill 安装器已经指定其他目录（例如此版本 Codex 的 `$CODEX_HOME/skills`），复用该目录，给安装器传 `--skills-dir '/已确认的技能父目录'` 或 `-SkillsDir 'C:\已确认的技能父目录'`；不要再安装重复副本。
-- 也可由宿主原生 Skill 安装器直接安装公开仓库的 `hidog/`，随后从已安装目录运行 `bash scripts/agent.sh setup` 或 Windows 的 `scripts/agent.ps1 -Action setup`。只下载说明文件不算安装完成。
-- 其他能加载标准 Skill 的 Agent 可以使用同一 `hidog/`；只有确认它的技能目录/导入机制与本地执行能力后才注册，不猜测 WorkBuddy 或豆包的内部配置路径。客户端只能上传 ZIP 时使用其导入流程；普通聊天无法靠本文件增加执行权限。
-- 相同内容的已安装 Skill 会复用；不同内容先备份到同级 hidog-backup 目录再安装。链接或不安全路径保留并报错，用户修改保存在备份中。
+## 4. 核验安装
 
-## 4. 必须验证后再交付
+检查安装命令的退出码为 0，输出含 `SELFTEST PASS`，两份 Stats 各有 40 对归属、20 对编辑、编辑率 50%，并找到新生成的 HTML 和 Excel。记录版本、日志与结果位置。安装失败时保留已有环境和诊断，注册文件存在不能证明分析可用。
 
-统一安装器会注册 Skill、安装或复用编译程序、执行合成自测，核对两份 Stats 均为 Assigned=40、Modified=20、Editing frequency=50%，并检查 Excel/HTML 报告；同时安装独立报告环境，验证增强报告的40对reads、低深度警告、50%编辑频率及图像。
+```bash
+bash hidog/scripts/agent.sh version
+bash hidog/scripts/agent.sh check
+```
 
-只有进程退出码为0且出现 `SELFTEST PASS`，才报告“安装和自测通过”。保留并告知 Skill 安装目录、运行版本、自测结果目录与日志。安装/自测失败时报告具体阶段、错误与保留的日志；不要改阈值或用伪造报告继续。
+Windows 用 `.\hidog\scripts\agent.ps1 -Action version -Distro 'Ubuntu'` 和同一路径的 `-Action check`。Mac 的 `hidog version` 显示内置报告来源 `Skill 1.2.8`，`agent.sh version` 另列当前 Skill 版本。二者独立维护。
 
-下载和环境安装可能耗时数分钟；跟踪同一进程，不重复启动。客户端未立即发现新技能时，先说明下个会话/重启客户端后检查；不要谎称已验证模型自动触发。安装完成后用户直接说“用 HiDOG 分析这些数据”即可按技能收集实验参数。
-
-参考：[Codex 官方技能目录](https://learn.chatgpt.com/docs/build-skills)、[Claude Code 官方技能目录](https://code.claude.com/docs/en/skills)。
-
-## 已有版本升级
-
-用户已明确要求升级时，先确认无分析在运行并记录旧核心入口，比较/备份用户Skill目录，保留用户修改；不要用覆盖冲突的方式升级。将新Skill注册到原客户端的同一已确认目录后，按[已有安装升级步骤](hidog/references/usage.md#已有安装的明确升级)显式安装v11.2.0-rc.4并setup。每次更新Skill后执行setup，按固定版本核验并在需要时保留旧核心、安装和切换新核心，不能仅看到11.2.0就声称已切换rc.4；须核对实际版本目录、VERSION、build-metadata.json和SELFTEST PASS。旧rc.3及结果保留。
+刷新客户端的技能列表或打开新会话，使用 `$hidog` 或 `/hidog`。参阅[输入规范](hidog/references/input-format.md)和[示例](hidog/examples/README.md)。

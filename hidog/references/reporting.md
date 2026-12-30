@@ -1,48 +1,54 @@
-# 报告契约
+# 报告与交付
 
-`analyze`：全量输入检查 → 固定编译程序 → 完成状态/统计一致性检查 → HTML、TSV、PNG/SVG。任一步失败返回非零并保留日志。成功后由 Agent 执行下述 clean-result 整理和清理，再向用户交付。
+Linux/WSL 的 `analyze` 依次完成全量预检、核心运行、统计核对及增强报告生成。Mac 的交付命令见 [Mac 结果](results.md)。两端均默认保留输入、运行目录、日志、中间文件和历史结果。整理副本不会授权删除任何文件。
 
-整理前，增强报告位于 `<输出目录>/skill-report/report.html`，同目录包含 `report.json`、TSV、PNG/SVG；输出目录还包含 `input_validation.json`、`analysis.log`、`task_record.json`。这些是脚本生成时的位置，不能直接作为 Skill 的最终交付目录。最终增强报告入口为 `clean-result/html_reports/skill-report/report.html`，分享完整 clean-result 目录。
+## 如何确认本次运行完成
 
-## clean-result 整理与清理
+1. 核对退出码及 `task_record.json` 中的 `status=PASS`、`core_exit_code=0`。对照本次输入和路径，检查预期样品、目标、Stats、工作簿、QC 和专项审计。失败时报告具体阶段、错误和可用日志。
+2. 从本次输出目录打开 `skill-report/report.html`，配套保存 JSON、TSV、PNG/SVG。保留 `input_validation.json`、`analysis.log` 和任务记录。分别记录核心、报告、复制校验和总耗时，未单独计时的阶段标明未测。
+3. 提供本地入口、关键结果、失败项和未评估项。报告、计划及日志可能含样品标识、序列和路径。未经授权不上传或外发。
 
-这是 Agent 的必需收尾步骤，不改变核心统计或现有脚本接口：
+## 看哪些数
 
-1. 确认本次所有分析进程已结束、退出成功，所有样品/目标结果与要求的增强报告生成且校验通过。先生成依赖 `split_raw`、`resume_state.json` 等的报告，不能提前删源再补报告。
-2. 在本次独立输出目录内创建新的 `clean-result/`，不覆盖已有同名目录。以实际运行结果为源保留 `<文库名>_summary_by_reference/`、`html_reports/`、`plots/`、`qc_reports/`；其他路径不自动进入最终交付。
-3. 将完整增强 `skill-report/` 放入 `html_reports/skill-report/`，保持其 PNG/SVG/TSV/JSON 与相对链接配套；原生图片继续放在 `plots/`。必要的运行版本、命令、输入校验、参数和任务记录归入 `qc_reports/`，记录最终路径和清理状态。解释结论必需的 dualPE/UMI 审计归入 `qc_reports/` 的对应子目录，UMI 最终 family 表归入汇总目录的独立子目录，保留单位和 scope。只保留最终统计、质控及解释依据，不把整个 UMI 工作区、reads ledger 或原始中间目录搬入其中。特殊模式的最终工作簿/检出表也归入汇总目录，不伪造不存在的编辑统计。
-4. 对照原产物核对拷贝文件的数量、大小及摘要；检查 HTML 本地链接和图片在新位置可用、表格可读取，关键样品计数/频率一致、UMI 单位没有混用。修正指向旧报告位置的交付链接；来源记录中的历史中间路径注明后续已清理，不将其列为可下载结果。
-5. 验证通过后，枚举本次工作目录内的待删除绝对路径，确认它们都在本次目录范围内、不包含 clean-result、输入原件、用户其他文件或指向外部的链接目标。然后删除本次产生的拆样/修剪 FASTQ、SAM/BAM/索引、比对和共识临时目录、参考工作副本、缓存、恢复状态、成功运行的临时日志，以及最终产物整理前的冗余副本。不能对项目目录、数据目录或共享输出父目录执行“除四目录外全部删除”。混有历史/其他任务文件时只删除逐项确认的本次产物。
-6. 复查 clean-result 顶层只有上述四类目录，报告仍可打开、已确认的中间产物不再存在；在 `qc_reports/` 更新清理记录后交付。删除遇到权限或占用问题时保留错误信息并明确哪些未清理，不假称完成。
+| 指标 | 分母和解释 |
+|---|---|
+| 建库质量 | 分开看 R1/R2 全长 Q30、N 比例、barcode 过滤及拆样保留率。缺少实验标准时不判定整批建库合格 |
+| 样品或孔深度 | 每对计一次。分别报告占全批拆样保留量及原始 pairs 的比例。拆样量小于 1000 对时显示 `LOW_READS(<1000)`，含零，等于 1000 不警告。抽样须注明 |
+| 目标归属 | 以最终 `hard-only` assigned pairs 衡量有效量。不同目标可能共享 qname，不能相加当作独立总量。另列 `hard_plus_rescued` |
+| A/B/D | 分母为组内 A+B+D 归属数。设计已确认、深度足够且各分量非零时，按 expected 归一化后比较最大与最小之比。缺行不能填零，零分母记 N/A。偏倚提示不能单独证明 PCR 原因 |
+| Read-level 编辑频率 | 逐样品、逐参考核对 Stats。有效值为 Modified assigned qnames / Total assigned qnames × 100%。即使归属量非零，也须保留正式统计的 NA |
+| Family-level 编辑频率 | 分子为 edited assigned eligible families，分母为全部 assigned eligible families。单列频率与图。terminal family 不能直接折算为原始 DNA 分子数 |
 
-清理后不能依赖旧中间文件断点续跑；需要重新分析时使用保留在原位置的原始输入和新的工作目录。规则只作用于本次成功运行，不自动清理历史任务或失败任务。
+`sample_reference_review.tsv` 保留支持最高的全部并列展示等位，空样品保留空字段。事件、代表序列和展示比例来自原生表。组级 BWA 数会跨参考重复，样品计数也会跨并列行重复。不要累加这些重复值或用展示比例替代正式频率。PE 和 dualPE 另看[专项证据](usage.md)。
 
-## 解释口径
+## 整理 read-level 交付副本
 
-1. **建库诊断**：原始 pairs、全 read 的 R1/R2 Q30/N 比例、barcode 顺序过滤计数、拆样保留率。条码质量不是整条 read 质量；没有浓度、电泳或实验标准时不自动判整批建库合格。
-2. **样品/孔分配**：拆样保留 pairs、占全批拆样 pairs 的比例、占原始 pairs 的比例。低于 1000 对统一 `LOW_READS(<1000)`，包含零；1000 不警告。抽样运行须注明是抽样后的深度。没有板孔表时不猜孔位。
-3. **有效分析量**：样品×目标的最终 hard-only assigned pairs 及占本样品拆样量比例。不同目标可能共享 qname，不跨目标累计为独立总量；hard_plus_rescued 不与 hard-only 相加。
-4. **A/B/D**：取最终 Stats 的样品×目标×参考计数，分母为组内 A+B+D。参考和预期明确、深度足够时，按 expected 归一化比较最大/最小。零分量时标记该参考无明确归属并暂停平衡判定；缺失统计行不能当零；零分母为 N/A。
-5. **编辑图**：尊重正式Stats的NA，包括assigned非零但频率不可用的情形，保持NA而不重算为数值；可用时每参考跨样品 `Modified / Assigned × 100%`，标注分母 n，最多 48 样品/页，输出 PNG+SVG。总编辑率不是 dualPE 完整精准编辑效率；继续检查 PE subtype / complete 审计。
-6. **UMI**：独立列出 eligible assigned families、edited families、频率与图，不混用 read-level，不把 terminal family 称为原始 molecule。
+在本次输出内创建全新的 `clean-result/`，仅复制所需文件，保留源目录原状。若已有同名目录，另选新的交付位置。Linux/WSL 的 `analyze` 不自动打包。
 
-偏倚提示写“疑似扩增或分配偏倚”，结合引物、模板/拷贝数、参考适配与未分配证据解释；比例不均不能单独证明 PCR 原因。本报告不重新分类 reads、不修改 genotype。
+```text
+clean-result/
+├── <文库名>_summary_by_reference/
+├── html_reports/
+│   ├── native_hidog/
+│   └── skill-report/
+├── plots/
+└── qc_reports/
+```
 
-## 为已有结果补报告
+完整复制汇总表、原生图、QC 和增强报告。将本次 `task_record.json`、输入校验及必要的参数与审计记录复制到 `qc_reports/`。若原生 HTML 移入 `html_reports/native_hidog/`，在副本中核对相对路径，必要时将 `../plots/` 调整为 `../../plots/`。对照原件核对文件数和摘要，记录改过链接的副本。
 
-`bash scripts/agent.sh report --run-root /实际运行子目录 --output /新报告目录 [--sample-sheet ...] [--abd-design ...] [--preflight /input_validation.json]`
+```bash
+bash scripts/agent.sh verify-delivery "/absolute/path/clean-result"
+```
 
-运行子目录包含 `resume_state.json`、`split_raw/`、`qc_reports/`、`*_summary_by_reference/`。需导出阶段完成；UMI family 开启则还需 family 阶段完成。拆样文件已清理或 Hi-TOM 没有 FASTQ 时，不能生成同一完整报告，应交付原生结果并说明缺项。未提供 preflight 时，原始 Q30/N 标为无数据。
+Windows 用 `-Action verify-delivery`。该检查覆盖 read-level 目录结构、任务记录、工作簿、逐行 Stats 和本地链接。失败时保留副本与原件，修正副本后重查。UMI 另核对 family 表、单位、过滤与共识审计。Hi-TOM 导入、Vector Trace 等独立模式按原生输出验收。
 
-独立 `reporting-1.2.0` 环境锁定依赖版本和 SHA256，不改变核心环境。生成报告选择新目录，失败保留日志，不覆盖旧报告。
+## 为已有分析补报告
 
-## Skill 1.2.6报告校验与时间
+Linux/WSL 使用包含 `resume_state.json`、`split_raw/`、`qc_reports/` 和 `*_summary_by_reference/` 的实际运行子目录。需已完成报告导出，启用 UMI 时还需完成 family 阶段。
 
-完整读取/配对/质量校验不变，ASCII序列与质量的整串校验替代Python逐字符循环。ER19增强报告独立三次约37.58/37.69/37.01秒，reporting-1.2.0依赖不变；该时间不含核心分析，报告间未清缓存。分别记录核心、增强报告、复制校验耗时，不能用其中一项代表全部工作流。
+```bash
+bash scripts/agent.sh report --run-root "/absolute/path/run" --output "/absolute/path/new-report"
+```
 
-
-## 逐样品核查与交付验证
-
-主报告新增 guide 核对与逐样品明细。sample_reference_review.tsv 每行是一条并列最高的已展示等位；空样品保留空字段。事件、代表序列、展示比例照录对应参考的原生 TSV。正式频率沿用 Stats 的数值或 NA。组级 BWA 数会在多个参考栏重复；不能跨参考或并列等位求和。2000、5000 等经验深度不作为正式过滤条件。实验预期、污染对照或设计信息不足时标记未评估。PE 产物判读继续使用原生模式的专项统计。
-
-将原生 HTML 放在 html_reports/native_hidog 时，检查其相对 plots 路径；在新交付副本中将原来的 ../plots/ 指向 ../../plots/。运行 `bash scripts/agent.sh verify-delivery /实际路径/clean-result`；失败则修正本次拷贝和引用后重查。该命令检查 FASTQ read-level 交付、逐行 Stats 和本地资源，不删除文件。
+按需附加 `--sample-sheet`、`--abd-design` 和与本次输入匹配的 `--preflight`。无预检记录时原始 Q30/N 标为无数据。拆样文件缺失时说明受阻并保留原生结果。补生成报告只复用旧分析，须与本次重新计算区分。

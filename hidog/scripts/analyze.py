@@ -81,7 +81,7 @@ def preflight(arguments, sample_sheet=None, abd_design=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--launcher', type=Path, required=True)
     parser.add_argument('--sample-sheet', type=Path)
     parser.add_argument('--abd-design', type=Path)

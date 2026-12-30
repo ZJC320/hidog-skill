@@ -13,7 +13,14 @@ fi
 [[ "$prefix" == /* && "$prefix" != / ]] || fail 'prefix must be an absolute user directory'
 action=${1:-check}
 [[ $# -eq 0 ]] || shift
-[[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail 'Requires Linux/WSL x86_64'
+if [[ "$action" == version ]]; then
+  printf 'HiDOG Skill 1.3.0\n'
+fi
+case "$(uname -s)-$(uname -m)" in
+  Darwin-arm64) exec /bin/bash "$base/scripts/agent-macos.sh" "$prefix" "$action" "$@" ;;
+  Linux-x86_64) ;;
+  *) fail 'Requires x86_64 Linux/WSL or a configured Apple Silicon Mac' ;;
+esac
 launcher="$prefix/bin/hidog"
 case "$action" in
   setup)
@@ -51,6 +58,15 @@ case "$action" in
     [[ $# -eq 0 ]] || fail 'Unexpected arguments'
     # The installer validates the package-pinned release, not the short CLI version.
     exec bash "$base/scripts/install.sh" --prefix "$prefix" ;;
+  version)
+    [[ $# == 0 && -x "$launcher" ]] || fail 'Expected an installed runtime and no extra arguments'
+    release=$(dirname "$(dirname "$(readlink -f "$launcher")")")
+    if [[ -f "$release/VERSION" ]]; then
+      printf 'CLI release: %s\n' "$(cat "$release/VERSION")"
+    else
+      printf 'CLI release unknown. Verify installation metadata.\n' >&2
+    fi
+    exec "$launcher" --version ;;
   check)
     [[ $# -eq 0 ]] || fail 'Unexpected arguments'
     [[ -x "$launcher" ]] || fail 'HiDOG is not installed. Run action setup.'
@@ -61,11 +77,17 @@ case "$action" in
   analyze|validate)
     python="$prefix/reporting-1.2.0/bin/python"
     [[ -x "$launcher" && -x "$python" ]] || fail 'Run action setup first (core and reporting environment)'
-    options=()
-    [[ "$action" != validate ]] || options+=(--validate-only)
-    exec "$python" "$base/scripts/analyze.py" --launcher "$launcher" "${options[@]}" "$@" ;;
-  run-plan)
-    exec "$prefix/reporting-1.2.0/bin/python" "$base/scripts/prepare_analysis.py" run "$@" ;;
+    [[ $# -gt 0 ]] || fail 'Expected HiDOG arguments'
+    for arg in "$@"; do
+      [[ "$arg" != -- ]] || break
+      [[ "$arg" != --launch* && "$arg" != --prepared* ]] || fail 'Use the installed launcher and run-plan'
+    done
+    if [[ "$action" == validate ]]; then set -- --validate-only "$@"; fi
+    exec "$python" "$base/scripts/analyze.py" --launcher "$launcher" "$@" ;;
+  prepare|normalize-fasta|run-plan)
+    [[ "$action" != run-plan ]] || action=run
+    export HIDOG_AGENT_LAUNCHER="$launcher"
+    exec "$prefix/reporting-1.2.0/bin/python" "$base/scripts/prepare_analysis.py" "$action" "$@" ;;
   verify-delivery)
     exec "$prefix/reporting-1.2.0/bin/python" "$base/scripts/verify_delivery.py" "$@" ;;
   report)
@@ -88,5 +110,5 @@ case "$action" in
       --prime_editing_pegRNA_extension_seq "$base/examples/extensions.fa" \
       --prime_editing_override_prime_edited_ref_seq "$base/examples/expected.fa" \
       --min-genotype-depth 1 --min-ratio 0 ;;
-  *) fail 'Action must be setup, check, install, analyze, validate, report, verify-delivery, run-plan, run or example' ;;
+  *) fail 'Action must be setup, version, check, install, prepare, normalize-fasta, analyze, validate, report, verify-delivery, run-plan, run or example' ;;
 esac

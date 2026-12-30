@@ -1,49 +1,61 @@
-# 准备、确认、分析
+# Linux / WSL 的准备、确认与执行
 
-此入口运行在已完成 setup 的 Linux/WSL 报告环境。不是豆包客户端安装成功的证明，客户端仍需实测。
+适用于已有核心和报告环境的 Linux / WSL x86_64。Mac 请用 [Mac 计划](plan.md)。以下命令从含 `SKILL.md` 的目录执行。路径都使用 Linux 绝对路径，替换示例值后再运行。
 
-1. Agent 收集文库、建库方式、编辑工具及文件位置，从已核实的实验资料生成完整参数列表。标准无UMI原始Hi-TOM可使用 profiles/hitom-standard-96/profile.json，不能使用合成示例。
-2. FASTA 规范化可使用 `python scripts/prepare_analysis.py normalize-fasta --source /绝对路径/原始.fa --target /绝对路径/新副本.fa`。只移除 BOM、规范大小写与空白，不自动重命名带描述的 ID，也不做反向互补或猜测编辑窗口。更复杂的表格/设计输入需先建立明确映射。此步骤不证明生物学设计正确。
-3. 用报告环境 Python 运行 `scripts/prepare_analysis.py prepare --manifest /绝对路径/request.json --directory /绝对路径/新准备目录`。它只调用核心 help 和全量输入检查，不分析、不覆盖结果。清单字段如下：
+## 1. 准备清单
+
+核对[输入规范](input-format.md)。用实际项目目录、文库 ID 和完整参数数组生成 `request.json`。下例仅表示字段结构，空参数数组不能直接运行。
 
 ```json
 {
   "project": "/absolute/project",
   "library": "library01",
-  "launcher": "/home/user/.local/share/hidog/bin/hidog",
-  "arguments": ["实际完整HiDOG参数，逐项填写，不包含-o"],
+  "arguments": [],
   "input_files": []
 }
 ```
 
-`arguments` 不是上方字符串字面值，必须是按核心 help 和真实文件构成的 argv 数组。`output` 可省略；默认创建项目内 hidog-results 的唯一新路径。`sample_sheet`、`abd_design` 为可选绝对文件路径。任何附加设计输入都应作为独立绝对路径参数或放入 `input_files`，以便纳入 SHA256 校验。
+- `arguments` 中每个选项和值各占一个字符串，按本地核心帮助填写。文件使用独立的绝对路径参数。其余需要绑定的设计文件列入 `input_files`，先核实每个文件存在。
+- `output`、`sample_sheet`、`abd_design` 为可选绝对路径。省略 `output` 时在项目的 `hidog-results/` 下规划唯一新目录。数组中不传 `-o` 或 `--outdir`。
+- 如需去除 FASTA 的 BOM、统一大小写与空白，可运行 `bash scripts/agent.sh normalize-fasta --source 原始文件 --target 新副本`。ID、方向和设计映射需另行核对。
 
-4. 给用户展示文库、编辑模式、输入文件、使用的标准布局与结果位置，并明确“其余参数使用默认值，是否开始分析？”等待明确答复。
-5. 只有用户确认后才运行 `scripts/prepare_analysis.py run --plan /绝对路径/准备目录/plan.json --confirmed-plan <本次确认标识>`。配置摘要或任何纳入清单的输入文件改变会拒绝执行。该标识绑定方案，不是身份认证机制；Agent 不能把自己生成的摘要当作用户授权。
-6. 仍按正常 analyze 输出和 clean-result 规则验收交付。直接调用底层 analyze/run 不受此辅助入口技术拦截，但本 Skill 的对话规则同样要求明确确认。
+## 2. 生成计划
 
-尚需验收：真实豆包导入和触发、其它 Hi-TOM 变体、任意表格/GenBank 的自动准备与完整 guide 生物学映射。不能把本入口单元测试视为这些功能已完成。
+```bash
+request="/absolute/project/request.json"
+prep="/absolute/project/new-preparation"
+bash scripts/agent.sh prepare --manifest "$request" --directory "$prep"
+```
 
-## 外部标准 profile
+入口使用已安装的 `reporting-1.2.0` 环境运行 `scripts/prepare_analysis.py prepare`，执行阶段调用同一脚本的 `run` 子命令。启动器由安装位置确定，无需在清单中指定。使用自定义前缀时，在各动作前加 `--prefix "$prefix"`。准备目录必须尚不存在。此步读取核心帮助并全量预检，不启动核心分析。成功后保留 `plan.json` 和本次确认标识。计划记录实际版本入口、参数和输入 SHA256，并纳入存在的 `VERSION`、`build-metadata.json` 与核心二进制。计划含本地路径，只在授权范围内使用。
 
-manifest 设置 `library_method: "Hi-TOM"` 时自动选择内置标准96孔预设；也可提供 `profile` 的绝对 JSON 路径。该文件必须包含 `source`、`version`、`barcode` 绝对路径、`barcode_sha256` 和 `layout`。layout 包含 `spacer-length`、`barcode-length`、`bridge-length`、`post-barcode-spacer-length`、`umi-mode`。当前只支持此入口加载无 UMI 布局；UMI 输入使用明确参数。
+### 标准 Hi-TOM 原始 reads
 
-确认使用标准无 UMI 原始 Hi-TOM reads 时，核实的普通结构为4 nt前置 spacer、4 nt barcode、1 nt后置 spacer、18 nt bridge。其准确CLI映射为 spacer-length=4、barcode-length=4、post-barcode-spacer-length=1、bridge-length=18、umi-mode=off。**只适用于未被剪切且与该标准相符的 reads**；套用前仍须抽样核对实际结构。加载器校验表的哈希和格式，并抽查每端前1000条reads的前置/间隔/bridge；精确匹配不足80%时停止并要求澄清。80%是保守输入检查门槛，不是HiDOG分析参数，也不是自动识别其它文库结构的算法。标准96孔表由原论文补充表S1/S2核对的barcode序列生成，随此候选提供；不能使用合成示例表替代。profile 中已有布局时 arguments 不得再次覆盖。
+仅在确认标准 96 孔、无 UMI、未经剪切的原始 reads 时设置 `"library_method": "Hi-TOM"`，加载 [内置配置](../profiles/hitom-standard-96/profile.json)。其布局为 4 nt 前置 spacer、4 nt barcode、1 nt 后置 spacer、18 nt bridge。清单不要重复传 barcode 或布局参数。Hi-TOM 表格导入另走原生接口。
 
-准备清单固定真实版本目录中的程序入口，并校验该版本的 launcher、VERSION、build-metadata.json 和核心二进制（存在时）。之后更新 Skill 切换全局入口不会改变已准备任务的核心版本；要采用新版需重新准备并确认。
+自定义 `profile` 指向已核实的 JSON，需包含 `source`、`version`、`barcode`、`barcode_sha256`、`layout`。相对 barcode 路径以配置文件所在目录为准。布局含四种长度和 `umi-mode: off`。UMI 文库使用显式参数。
 
+配置含 `read_motifs` 时，每端最多检查前 1000 条，任一端精确结构匹配率低于 80% 就停止。检查 `layout_check.json` 中的精确命中数与样本量。允许一处差异的 post+bridge 偏移从零起算，仅用于排查。经实验记录确认需改用显式布局时，移除 `profile` 和 `library_method`，提供实际布局，将 `layout_diagnostic` 指向同批 FASTQ 的诊断文件，用 `layout_basis` 说明依据，重新准备。
 
-模板预检保存 layout_check.json，记录两端的精确结构命中与样本量，另列允许一处差异时的 post+bridge 最佳偏移（从零起算，最优位置并列单列）。前者决定原有模板门限；后者仅作解释。若同批输入经核实改用显式布局，准备清单可用 layout_diagnostic 指向该诊断文件、layout_basis 写明实验依据，同时移除 profile 和 library_method 并显式传入实际布局。核对计划后再运行。
+## 3. 确认后执行
 
+向用户展示文库、模式、输入、布局、关键参数和默认项、资源及输出路径。取得对这份方案的明确确认后，再把本次确认标识赋给 `confirmed_digest`。摘要用于绑定计划，不能替代用户授权。
 
-## Windows 中运行已确认的长任务
+```bash
+bash scripts/agent.sh run-plan \
+  --plan "$prep/plan.json" --confirmed-plan "${confirmed_digest:?需要已确认计划的摘要}"
+```
 
-终端或宿主支持持续前台会话时，用现有的 prepare_analysis.py run 前台执行直至报告写完。如果每次工具调用会很快返回，可在 Windows PowerShell 从本技能目录启动独立的 Windows 工作进程。以下变量分别指向本次已经确认的 plan.json 和对应的确认摘要。
+计划或已登记文件变化会导致校验失败。调整参数、输入或核心版本后应重新准备并确认。按[报告与交付](reporting.md)复核结果，保留计划、日志与运行目录。
+
+## Windows 长任务
+
+优先保持前台会话直到执行结束。若客户端只支持短调用，在 PowerShell 中使用已核实的发行版、计划绝对路径及本次确认摘要启动独立工作进程。
 
 ```powershell
-$job = & .\scripts\start-wsl-plan.ps1 -Distro Ubuntu-20.04 -Plan $planPath -ConfirmedPlan $confirmedDigest
+$job = & .\scripts\start-wsl-plan.ps1 -Distro $distro -Plan $planPath -ConfirmedPlan $confirmedDigest
 $job
 Get-Content -LiteralPath (Join-Path $job.jobDir 'stdout.log') -Tail 15
 ```
 
-工作进程前台等待 wsl.exe 结束，并在 Windows 用户目录保存 stdout.log、stderr.log、exit-code.txt。不要在 Linux 命令后追加 & 或用 nohup 后立即退出客户端。返回 PID 仅代表已启动；退出码为零后检查任务记录、正式报告及交付结果。退出码不存在时检查该 PID 的开始时间与返回值、分析进程和日志。工作进程已消失而无退出码时标记中断，保留已有输出并排查宿主超时、WSL 关闭、内存、磁盘与休眠。避免自动重复提交。同一宿主若强制回收所有子进程，应改用独立打开的 PowerShell 终端前台运行已确认计划。成功完成的文库无需重跑。
+记录 PID、启动时间和 `jobDir`。核对 `stdout.log`、`stderr.log` 和 `exit-code.txt`。只有退出码为零且任务记录与报告通过检查，才报告完成。进程消失且无退出码时标记中断，保留现场并检查宿主回收、WSL 状态、内存、磁盘与休眠。不要自动重提任务。
