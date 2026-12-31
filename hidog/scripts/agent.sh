@@ -14,7 +14,7 @@ fi
 action=${1:-check}
 [[ $# -eq 0 ]] || shift
 if [[ "$action" == version ]]; then
-  printf 'HiDOG Skill 1.3.0\n'
+  printf 'HiDOG Skill 1.4.0-preview.1\n'
 fi
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64) exec /bin/bash "$base/scripts/agent-macos.sh" "$prefix" "$action" "$@" ;;

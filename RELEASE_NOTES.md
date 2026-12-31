@@ -1,3 +1,12 @@
+## HiDOG Skill 1.4.0-preview.1 · Apple Silicon 自动安装
+
+[预览版下载](https://github.com/ZJC320/hidog-skill/releases/tag/mac-v11.2.0-rc.5-preview.1) · [安装与自测](INSTALL.md) · [稳定版 1.3.0](https://github.com/ZJC320/hidog-skill/releases/tag/skill-v1.3.0)
+
+- 新的 Mac CLI `11.2.0-rc.5-preview.1` 支持 Apple Silicon 和 macOS 14 及以上。通用包可自动下载编译版 CLI 和锁定依赖，核对摘要并运行合成自测，无需预装 Python、Git 或编译器。
+- 已配置的 rc.5 mac2 继续复用。发现不兼容的同名入口时停止，保留已有文件。
+- Mac 分析核心为 `v11.2.0-rc.5`，报告沿用 `1.2.8`。Linux / WSL x86_64 继续默认安装 rc.4。
+- Mac CLI 暂无 Developer ID 签名和 Apple 公证。若系统拦截，请停止并保留诊断信息，勿绕过系统安全检查。
+
 ## HiDOG Skill 1.3.0 · Apple Silicon 与跨平台分析计划
 
 - 已配置的 Apple Silicon Mac 可直接调用本机 rc.5 mac2，离线检查、预检、准备方案、运行并核验交付。公开分发不含 Mac 核心或实验数据。

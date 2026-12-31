@@ -1,6 +1,6 @@
 ---
 name: hidog
-description: 用 HiDOG 在本地检查扩增子双端 FASTQ、条码、参考和设计文件，准备或复跑 Cas9、Cpf1、BE、单 PE、dualPE、UMI 等分析，核对 A/B/D 归属、编辑率、基因型、耗时或交付报告。用户提到 HiDOG 安装与自测、Hi-TOM 输入、Vector Trace、HiDOG 结果差异或报告重建时使用。支持 Linux、Windows WSL 和已配置的 Apple Silicon Mac。
+description: 用 HiDOG 在本地检查扩增子双端 FASTQ、条码、参考和设计文件，准备或复跑 Cas9、Cpf1、BE、单 PE、dualPE、UMI 等分析，核对 A/B/D 归属、编辑率、基因型、耗时或交付报告。用户提到 HiDOG 安装与自测、Hi-TOM 输入、Vector Trace、HiDOG 结果差异或报告重建时使用。支持 Linux、Windows WSL 和 Apple Silicon Mac，Mac 预览版可自动安装 CLI 和自测。
 ---
 
 # HiDOG
@@ -11,7 +11,7 @@ description: 用 HiDOG 在本地检查扩增子双端 FASTQ、条码、参考和
 
 | 用户目标 | 执行方式 |
 |---|---|
-| 安装、升级、排障 | 先查下方环境表和[版本说明](references/usage.md)。安装入口见 [INSTALL.md](https://github.com/ZJC320/hidog-skill/blob/main/INSTALL.md)。 |
+| 安装、升级、排障 | 先查下方环境表和[版本说明](references/usage.md)。安装入口见 [INSTALL.md](https://github.com/ZJC320/hidog-skill/blob/mac-v11.2.0-rc.5-preview.1/INSTALL.md)。 |
 | 只检查输入 | 读[输入规范](references/input-format.md)，核对清单，列出缺失文件。参数完整时用 `validate`。止于预检。 |
 | 新建分析方案 | 按 [Mac 计划](references/plan.md) 或 [Linux / WSL 计划](references/prepare-confirm.md) 生成并展示方案。用户确认后执行 `run-plan`。 |
 | 按原参数复跑 | 核对版本、输入摘要、参数和统计口径。已有明确授权且方案不变时用 `analyze`，输出到新目录。 |
@@ -23,11 +23,13 @@ description: 用 HiDOG 在本地检查扩增子双端 FASTQ、条码、参考和
 
 | 环境 | 操作 |
 |---|---|
-| Apple Silicon Mac | 需要已配置的 rc.5 mac2。`setup` 仅运行 `doctor` 和合成自测。环境缺失时报告缺项，不启动 Linux 安装器。 |
+| Apple Silicon Mac | macOS 14+、原生 arm64。`setup` 可自动下载带 SHA-256 校验的编译版 CLI 和依赖，复用兼容的 rc.5 mac2。保留无关同名入口。 |
 | Linux / WSL x86_64 | 安装或切换版本须获授权。`setup` 安装或复用 rc.4、准备报告环境并自测。传入 Linux 绝对路径。 |
 | Windows PowerShell | 从本目录调用 `.\scripts\agent.ps1 -Action check`。固定同一 WSL 发行版，按数组传参，立即检查 `$LASTEXITCODE`。后台运行见 [WSL 计划](references/prepare-confirm.md)。 |
 
-首次安装或升级后运行 `bash scripts/agent.sh setup`。确认退出码为零、出现 `SELFTEST PASS`，并核对[合成示例](examples/README.md)的 40 对归属、20 对编辑、50%。记录实际版本与日志位置。自测不代表真实文库验收。
+Mac 预览版 `1.4.0-preview.1` 首次安装前说明联网来源、建议预留 3 GB，以及 CLI 暂无 Developer ID 签名和 Apple 公证。取得安装许可后从此目录执行 `bash scripts/agent.sh setup`。不用 `sudo`。若安全策略拦截或校验失败，停止并报告具体原因，勿绕过限制。稳定版 `1.3.0` 仅复用已配置的 mac2。
+
+安装器已执行自测时直接核验该次结果，否则在授权后执行 `setup`。确认退出码为零、出现 `SELFTEST PASS`，并核对[合成示例](examples/README.md)的 40 对归属、20 对编辑、50%。记录实际版本与日志位置。自测不代表真实文库验收。
 
 ## 运行与交付
 

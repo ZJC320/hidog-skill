@@ -6,16 +6,27 @@ action=$2
 shift 2
 fail() { printf 'HiDOG: %s\n' "$*" >&2; exit 2; }
 [[ "$prefix" == "$HOME/.local/share/hidog" ]] || fail 'macOS uses the default per-user runtime only'
-pinned="$prefix/runtime/ba814dc-s128-mac2/bin/hidog"
-[[ -x "$pinned" && "$prefix/bin/hidog" -ef "$pinned" ]] ||
-  fail 'Install and activate the verified HiDOG rc.5 mac2 runtime first. No download attempted.'
+base=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+active="$prefix/bin/hidog"
 entry="$HOME/.local/bin/hidog"
+legacy="$prefix/runtime/ba814dc-s128-mac2/bin/hidog"
+version=11.2.0-rc.5-preview.1
+root="$prefix/macos/$version"
+pinned="$root/runtime/mac-$version/bin/hidog"
+if [[ "$action" == setup && $# != 0 ]]; then fail 'setup does not accept arguments'; fi
+if [[ -x "$legacy" && "$active" -ef "$legacy" ]]; then
+  pinned="$legacy"
+elif [[ "$action" == setup && ! -e "$active" && ! -L "$active" ]]; then
+  [[ -f "$base/install-macos.sh" ]] || fail 'Missing Mac installer. Extract the complete Skill.'
+  exec /bin/bash "$base/install-macos.sh"
+elif [[ ! -x "$pinned" || ! "$active" -ef "$pinned" || ! -f "$root/READY" ]]; then
+  fail 'Missing or conflicting HiDOG CLI. Use setup for a new Mac or check the active version.'
+fi
 if [[ -e "$entry" || -L "$entry" ]]; then
   [[ "$entry" -ef "$pinned" ]] || fail 'Conflicting local HiDOG launcher. Check hidog version.'
 fi
 case "$action" in
   setup)
-    [[ $# == 0 ]] || fail 'setup does not accept arguments'
     "$pinned" doctor
     exec "$pinned" selftest ;;
   check|doctor)
@@ -44,6 +55,6 @@ case "$action" in
     if [[ ${1:-} == -- ]]; then shift; fi
     [[ ${1:-} == -* || ${1:-} == vector-trace ]] || fail 'Expected native core arguments'
     exec "$pinned" "$@" ;;
-  install) fail 'No macOS runtime download. Use setup to verify an existing installation.' ;;
+  install) fail 'Use setup to install and verify the Mac CLI.' ;;
   *) fail 'Unknown action. See SKILL.md or use help.' ;;
 esac

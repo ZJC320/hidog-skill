@@ -5,9 +5,15 @@
 | 环境 | 本版使用的核心 | 准备与交付 |
 |---|---|---|
 | Linux / WSL x86_64 | `v11.2.0-rc.4` | [准备与确认](prepare-confirm.md) · [报告与交付](reporting.md) |
-| Apple Silicon Mac | 已配置的 `v11.2.0-rc.5` mac2 | [Mac 计划](plan.md) · [Mac 结果](results.md) |
+| Apple Silicon Mac | `v11.2.0-rc.5` 编译版或已部署的 mac2 | [Mac 计划](plan.md) · [Mac 结果](results.md) |
 
-Skill 1.3.0 沿用报告版本 1.2.8。核心短版本 `hidogV11.2 11.2.0` 不能区分候选版。Linux/WSL 记录实际启动器路径、版本目录、`VERSION` 和 `build-metadata.json`。Mac 用 `hidog version` 核实构建，`setup` 只执行 `doctor` 与 `selftest`。安装或切换运行环境须先获用户授权，保留旧版本及已有结果。
+## 识别实际安装的版本
+
+核心短版本 `hidogV11.2 11.2.0` 不能区分候选版。Linux / WSL 记录实际启动器路径、版本目录、`VERSION` 和 `build-metadata.json`。Mac 用 `bash scripts/agent.sh version` 与 `"$HOME/.local/bin/hidog" version` 核对 Skill、CLI 和核心版本。预览版配套的 CLI 为 `11.2.0-rc.5-preview.1`，报告模块沿用 `1.2.8`。
+
+- [Skill 1.4.0-preview.1](https://github.com/ZJC320/hidog-skill/releases/tag/mac-v11.2.0-rc.5-preview.1) 可在 macOS 14+ 的原生 arm64 终端中自动安装。首次使用建议预留 3 GB。明确获准后运行 `bash scripts/agent.sh setup`，从 GitHub、PyPI、conda-forge 和 bioconda 下载 CLI 与依赖，检查摘要后完成自测。已有兼容的 mac2 可直接复用。
+- [稳定版 1.3.0](https://github.com/ZJC320/hidog-skill/releases/tag/skill-v1.3.0) 在 Mac 上只检查已配置的 mac2 并运行自测。
+- Mac 预览版 CLI 暂无 Developer ID 签名或 Apple 公证。遇到系统拦截、校验不符或同名命令冲突时保留现场，报告具体原因。不要绕过安全策略或替换未知程序。
 
 Linux/WSL 可用以下只读命令核对本地入口与完整参数名。
 

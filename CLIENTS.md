@@ -10,7 +10,9 @@
 
 ## 使用独立客户端包
 
-[GitHub Releases](https://github.com/ZJC320/hidog-skill/releases) 中的客户端 ZIP 与同版本 SHA-256 成对使用。不同版本的系统支持有差异。Mac 适配始于 Skill 1.3.0，需预先配置 HiDOG rc.5 mac2。
+[GitHub Releases](https://github.com/ZJC320/hidog-skill/releases) 中的客户端 ZIP 与同版本 SHA-256 成对使用。不同版本的系统支持有差异。新 Mac 请优先下载[预览版通用包](https://github.com/ZJC320/hidog-skill/releases/download/mac-v11.2.0-rc.5-preview.1/hidog-skill-1.4.0-preview.1.zip) 和 [SHA-256](https://github.com/ZJC320/hidog-skill/releases/download/mac-v11.2.0-rc.5-preview.1/hidog-skill-1.4.0-preview.1.zip.sha256)，按[安装说明](INSTALL.md)核验并解压。仅想复用已部署的 rc.5 mac2 时，也可选[稳定版 1.3.0](https://github.com/ZJC320/hidog-skill/releases/tag/skill-v1.3.0)。
+
+Apple Silicon 预览版要求 macOS 14 及以上。首次安装前须同意联网下载。Mac CLI 尚无 Developer ID 签名和 Apple 公证，遇到系统拦截请停止。
 
 - **Claude Code** 的独立包需要完整解压。使用包内 `install-claude.sh` 或 `install-claude.cmd` 注册，已有同名技能会保留。随后从技能目录运行 `setup` 验证。
 - **WorkBuddy** 在支持技能导入的版本中上传 `hidog-workbuddy-*.zip`，确认授权在本机执行命令。

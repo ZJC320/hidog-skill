@@ -6,13 +6,27 @@
 
 [安装与自测](INSTALL.md) · [输入规范](hidog/references/input-format.md) · [合成示例](hidog/examples/README.md) · [客户端支持](CLIENTS.md) · [更新记录](RELEASE_NOTES.md)
 
-## 第一次使用
+## 在 Mac 上开始
 
-把下面这句话发给有本地文件和终端权限的助手。
+**Apple Silicon · macOS 14 及以上**　[预览版 1.4.0-preview.1](https://github.com/ZJC320/hidog-skill/releases/tag/mac-v11.2.0-rc.5-preview.1) 可以在新 Mac 上自动安装 CLI、Python 和分析工具，完成环境检查与合成自测。无需预装 Git、Python 或编译器。首次安装需要联网，建议预留 3 GB 空间。
 
-> 请按 https://github.com/ZJC320/hidog-skill/blob/main/INSTALL.md 检查我的运行环境，配置 HiDOG Skill 并完成合成自测。需要安装新软件时先问我。
+[下载通用 ZIP](https://github.com/ZJC320/hidog-skill/releases/download/mac-v11.2.0-rc.5-preview.1/hidog-skill-1.4.0-preview.1.zip) · [SHA-256](https://github.com/ZJC320/hidog-skill/releases/download/mac-v11.2.0-rc.5-preview.1/hidog-skill-1.4.0-preview.1.zip.sha256) · [稳定版 1.3.0](https://github.com/ZJC320/hidog-skill/releases/tag/skill-v1.3.0)（Mac 需已有 rc.5 mac2）
 
-验收时核对两份 Stats 中的 **40 对归属、20 对编辑、50% 编辑率**，并确认 Excel 和 HTML 报告可读。示例只使用合成数据。
+> **预览版说明**　Mac CLI 尚未使用 Developer ID 签名或通过 Apple 公证。若系统拦截，请停止并保留提示，勿绕过安全检查。
+
+把下面这句话发给有本地终端权限的助手即可。
+
+> 请按 https://github.com/ZJC320/hidog-skill/blob/mac-v11.2.0-rc.5-preview.1/INSTALL.md 检查我的 Mac。说明需要下载的程序和预览版限制，征得我同意后安装 HiDOG Skill 并完成合成自测。
+
+也可以[校验并解压通用包](INSTALL.md)后，在解压目录中按客户端选一条命令。
+
+```bash
+bash install-skill.sh --client codex
+# 或
+bash install-skill.sh --client claude
+```
+
+自测通过时会显示 `SELFTEST PASS`。两份 Stats 各为 **40 对归属、20 对编辑、50% 编辑率**。示例只使用合成数据。
 
 ## 你可以这样提问
 
@@ -25,9 +39,9 @@
 
 ## 支持的环境
 
-| 平台 | Skill 1.3.0 如何运行 | 参考 |
+| 平台 | 运行方式 | 参考 |
 | --- | --- | --- |
-| Apple Silicon Mac | 连接已配置的 HiDOG rc.5 mac2，本地检查和自测。公开包不含 Mac 核心。 | [准备计划](hidog/references/plan.md) · [结果核验](hidog/references/results.md) |
+| Apple Silicon Mac | 预览版在原生 arm64 终端中安装编译版 CLI，也可复用兼容的 rc.5 mac2。 | [准备计划](hidog/references/plan.md) · [结果核验](hidog/references/results.md) |
 | Linux x86_64 | 在 glibc 2.31 及以上环境中安装或复用 rc.4 编译版和报告环境。 | [分析流程](hidog/references/prepare-confirm.md) · [报告说明](hidog/references/reporting.md) |
 | Windows + WSL | PowerShell 传递参数与路径，在选定的 x86_64 Linux 发行版内执行。 | [Windows 长任务](hidog/references/prepare-confirm.md#Windows-长任务) |
 
